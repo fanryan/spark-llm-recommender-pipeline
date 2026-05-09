@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Spark
+.spark-warehouse/
+spark-warehouse/
+metastore_db/
+derby.log
+*.crc
+_SUCCESS
+checkpoint/
+checkpoints/
+
+# Data and generated artifacts
+data/
+outputs/
+models/
+artifacts/
+reports/
+*.csv
+*.json
+*.parquet
+*.pkl
+*.pickle
+*.model
+*.joblib
+*.mp4
+
+# Keep project scaffolding trackable
+!configs/**/*.json
+!configs/**/*.yaml
+!configs/**/*.yml
+!docs/**/*.md
+!examples/
+!examples/**
+!README.md
+
+# OS/editor noise
+.DS_Store
+.vscode/
+.idea/

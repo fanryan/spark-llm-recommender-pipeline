@@ -1,0 +1,9 @@
+Archetype,N books,% Positive,Real IDs,CBF status,CBF delta,CF K=10 Recall,CF K=10 NDCG,CF K=50 Recall,CF K=50 NDCG
+Mainstream reader,12,100.0,12,ok,0.1655,0.3333,0.3183,0.8333,0.5468
+Niche reader,7,100.0,7,ok,0.2242,0.1429,0.1374,0.8571,0.4589
+Eclectic reader,10,80.0,10,ok,0.2254,0.875,0.9157,1.0,0.9776
+Negative rater,10,20.0,10,ok,0.2828,0.0,0.0,1.0,0.2826
+Cold-start user,5,80.0,5,ok,0.2211,0.0,0.0,0.25,0.0695
+Power reviewer,15,100.0,15,ok,0.2228,0.2667,0.5424,0.8667,0.7766
+Trope-specific reader,8,100.0,8,ok,0.1788,0.125,0.2529,1.0,0.6574
+Mixed signal user,10,50.0,10,ok,0.196,0.2,0.098,0.8,0.3296

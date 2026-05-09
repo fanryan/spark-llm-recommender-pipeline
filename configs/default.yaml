@@ -1,0 +1,139 @@
+paths:
+  # Repository-local defaults so the standard command is:
+  # python scripts/run_all.py --config configs/default.yaml
+  base_path: .
+  interim_path: data/interim
+  raw_data: data/raw/kindle_reviews.csv
+  split_output_prefix: split_review_
+  # LLM-enriched review chunk outputs.
+  # Logical meaning: row-level review data with clean_trope and genres.
+  feature_output_prefix: output_features_
+  feature_output_suffix: .csv
+
+splitting:
+  num_splits: 6
+  seed: 123
+  coalesce_parts: 1
+
+cleaning:
+  item_min_reviews_exclusive: 50
+  user_min_reviews: 10
+
+preprocessing:
+  split_index: 4
+  total_partitions: 4
+
+feature_sets:
+  llm_enriched_review_features:
+    description: Row-level LLM-enriched review chunks with clean_trope and genres.
+    generate_missing: true
+    overwrite_outputs: false
+    backward_compatible_paths:
+      - output_features_1.csv
+      - output_features_2.csv
+      - output_features_3.csv
+      - output_features_4.csv
+      - output_features_5.csv
+      - output_features_6.csv
+  spark_ml_features:
+    description: Spark ML vectors derived from LLM tropes, genres, and optionally review text.
+    train_fraction: 0.8
+    ground_truth_top_k: 50
+    include_word2vec: true
+    write_outputs: false
+    validate_after_generation: true
+    output_base_path: outputs/spark_ml_features
+
+llm_feature_generation:
+  model: gpt-4o-mini
+  temperature: 0
+  batch_size: 10
+  sleep_seconds: 5
+  total_partitions: 4
+  api_key_env: OPENAI_API_KEY
+  allowed_genres:
+    - Fantasy
+    - Sci-Fi
+    - Romance
+    - Thriller
+    - Mystery
+    - Horror
+    - Historical Fiction
+    - Contemporary
+    - Dystopian
+    - Memoir
+    - Biography
+    - Self-Help
+    - True Crime
+    - Graphic Novel
+    - Young Adult
+    - New Adult
+    - Western
+    - Literary Fiction
+    - Poetry
+    - Adventure
+
+spark:
+  default:
+    master: local[*]
+    config:
+      spark.sql.shuffle.partitions: 16
+  llm_feature_generation:
+    config:
+      spark.python.worker.timeout: 1200
+      spark.rpc.askTimeout: 1200s
+      spark.network.timeout: 1200s
+      spark.executor.heartbeatInterval: 1100s
+  training:
+    checkpoint_dir: outputs/checkpoints
+    config:
+      spark.driver.memory: 8g
+      spark.sql.shuffle.partitions: 16
+      spark.memory.fraction: 0.7
+      spark.driver.maxResultSize: 2g
+  profile_testing:
+    checkpoint_dir: outputs/checkpoints
+    config:
+      spark.driver.memory: 8g
+      spark.sql.shuffle.partitions: 16
+      spark.memory.fraction: 0.7
+      spark.driver.maxResultSize: 2g
+      spark.python.worker.timeout: 1200
+      spark.rpc.askTimeout: 1200s
+      spark.network.timeout: 1200s
+      spark.executor.heartbeatInterval: 1100s
+
+training:
+  models:
+    - content_tfidf_mean
+    - content_tfidf_max
+    - review_text_tfidf
+    - word2vec_mean
+    - als
+    - knn_item
+    - knn_user
+    - knn_hybrid
+  k_values: [5, 10, 20, 50]
+  output_dir: outputs/results
+  recommendation_count: 50
+  positive_threshold: 4.0
+  als:
+    max_iter: 10
+    rank_values: [64, 128]
+    reg_param_values: [0.01, 0.1]
+    train_ratio: 0.8
+    recommendation_count: 50
+  knn_hybrid:
+    popularity_weight: 0.5
+    recency_weight: 0.5
+
+profile_testing:
+  enabled: false
+  output_dir: outputs
+  copy_outputs_to_base_path: false
+  api_key_env: OPENAI_API_KEY
+  profile_model: gpt-4o-mini
+  profile_temperature: 0.7
+  batch_size: 2
+  sleep_seconds: 5
+  ks: [10, 20, 50]
